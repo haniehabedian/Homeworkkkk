@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability: Convergence and Bayesian Inference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--g900:#0b3d2e;--g700:#12805c;--g500:#22b07d;--g300:#8fdcb8;--g100:#e3f6ec;--g50:#f2fbf6;--ink:#12302a;--mut:#5b7a6f;--acc:#f08a24}
+*{box-sizing:border-box}body{font-family:'Poppins','Segoe UI',system-ui,Arial,sans-serif;background:linear-gradient(180deg,var(--g100) 0,var(--g50) 340px,#f7fcf9 100%);color:var(--ink);margin:0;padding:18px 14px 60px;line-height:1.6}
+main{max-width:860px;margin:0 auto}h1{font-size:1.6rem;color:#fff;background:linear-gradient(120deg,var(--g900),var(--g700) 60%,var(--g500));padding:22px;margin:8px 0 12px;line-height:1.3;border-radius:16px;box-shadow:0 6px 18px rgba(18,128,92,.25)}
+.sub{color:var(--mut);font-size:.92rem;margin:0 0 8px}.box{border:1px solid var(--g300);border-top:5px solid var(--g500);background:#fff;padding:18px;margin:22px 0;border-radius:14px;box-shadow:0 4px 14px rgba(18,128,92,.08)}.box:nth-of-type(even){border-top-color:var(--g700)}
+.box h2{font-size:1.15rem;color:var(--g700);padding-bottom:8px;margin:0 0 14px;border-bottom:2px dashed var(--g300)}h3{font-size:.98rem;color:var(--g900);margin:20px 0 8px}
+p,li{font-size:.93rem}strong{color:var(--g700)}ul{padding-left:20px}.eq{background:var(--g50);border-left:4px solid var(--g500);border-radius:8px;padding:10px 14px;margin:9px 0;font-size:.94rem;overflow-x:auto}
+label{display:block;font-size:.82rem;font-weight:600;color:var(--g700);margin:14px 0 5px}input,select{width:100%;border:1.5px solid var(--g300);padding:10px 12px;font:inherit;font-size:.9rem;background:var(--g50);color:var(--ink);border-radius:10px}
+button{background:linear-gradient(120deg,var(--g700),var(--g500));color:#fff;border:0;padding:11px 20px;font:600 .88rem Poppins;cursor:pointer;border-radius:999px;box-shadow:0 3px 8px rgba(18,128,92,.3);margin-top:12px}
+.two{display:grid;grid-template-columns:1fr;gap:6px}@media(min-width:760px){.two{grid-template-columns:1fr 1fr;gap:16px}}
+.cap{color:var(--mut);font-size:.8rem;margin:6px 0 0}.report{border:1px solid var(--g300);border-left:5px solid var(--g500);padding:12px;white-space:pre-wrap;font: .8rem/1.6 'JetBrains Mono',monospace;background:var(--g50);border-radius:10px;margin-top:10px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.82rem;margin:10px 0;border:1px solid var(--g300);border-radius:10px;overflow:hidden}th,td{border-bottom:1px solid var(--g100);padding:8px 9px;text-align:left;vertical-align:top}th{background:var(--g700);color:#fff}tr:nth-child(even) td{background:var(--g50)}.wrap{overflow-x:auto}
+canvas{width:100%;height:230px;border:1px solid var(--g300);background:var(--g50);border-radius:10px;display:block}.note{background:#fff8ed;border-left:4px solid var(--acc);padding:10px 13px;border-radius:8px;font-size:.88rem}
+</style>
+</head>
+<body><main>
+<h1>Probability: Modes of Convergence &amp; Bayesian Inference</h1>
+<p class="sub">A study guide with definitions, theorem connections, worked examples and interactive probability calculators.</p>
+
+<section class="box"><h2>1. Modes of convergence: the big picture</h2>
+<p>In probability theory, a sequence of random variables <em>X₁, X₂, …</em> may approach a random variable <em>X</em> in several different senses. The modes describe how the approximation behaves, and they are not interchangeable.</p>
+<div class="eq">A sequence Xₙ converges to X only after we specify <strong>how</strong> it converges.</div>
+<div class="wrap"><table><tr><th>Mode</th><th>Definition</th><th>Intuition</th></tr>
+<tr><td><strong>In probability</strong><br>Xₙ →ₚ X</td><td>For every ε &gt; 0, P(|Xₙ − X| &gt; ε) → 0.</td><td>The probability of a noticeable error becomes small.</td></tr>
+<tr><td><strong>Almost surely</strong><br>Xₙ →ₐ.s. X</td><td>P({ω : Xₙ(ω) → X(ω)}) = 1.</td><td>For almost every outcome, the realised sequence converges.</td></tr>
+<tr><td><strong>In mean square (L²)</strong><br>Xₙ →₂ X</td><td>E[(Xₙ − X)²] → 0.</td><td>The expected squared error tends to zero.</td></tr>
+<tr><td><strong>In distribution</strong><br>Xₙ →𝒹 X</td><td>Fₙ(x) → F(x) at every continuity point of F.</td><td>The distributions become close; individual outcomes need not.</td></tr></table></div>
+<h3>How strong are these modes?</h3>
+<p>Under the usual conditions, the important implications are:</p>
+<div class="eq">Almost sure convergence ⇒ convergence in probability ⇒ convergence in distribution</div>
+<div class="eq">Mean-square convergence ⇒ convergence in probability</div>
+<p>The reverse implications are generally false. For example, convergence in distribution does not usually imply convergence in probability because the random variables may not even be defined on the same probability space. Mean-square convergence controls an average squared error, while almost-sure convergence makes a pathwise statement.</p>
+</section>
+
+<section class="box"><h2>2. Roles in the LLN and CLT</h2>
+<h3>Law of Large Numbers (LLN)</h3>
+<p>Let X₁, X₂, … be independent and identically distributed (i.i.d.) with finite mean μ, and define the sample average:</p>
+<div class="eq">X̄ₙ = (X₁ + ··· + Xₙ) / n</div>
+<p><strong>Weak LLN:</strong> under standard assumptions (for example, i.i.d. observations with finite variance), X̄ₙ →ₚ μ. The sample mean is therefore close to the population mean with probability approaching one.</p>
+<p><strong>Strong LLN:</strong> if the i.i.d. variables have E|X₁| &lt; ∞, then X̄ₙ →ₐ.s. μ. This is stronger: with probability one, the realised sequence of sample averages settles towards μ.</p>
+<h3>Mean-square convergence and the LLN</h3>
+<p>If the observations are i.i.d. with finite variance σ², then:</p>
+<div class="eq">E[(X̄ₙ − μ)²] = Var(X̄ₙ) = σ²/n → 0.</div>
+<p>Thus the sample mean also converges in mean square. This gives a direct quantitative measure of its average squared estimation error.</p>
+<h3>Central Limit Theorem (CLT)</h3>
+<p>For i.i.d. variables with mean μ and finite variance σ² &gt; 0, the classical CLT states:</p>
+<div class="eq">√n (X̄ₙ − μ) / σ →𝒹 N(0,1)</div>
+<p>The CLT is a convergence-in-distribution result. It says that the <em>standardised error</em> has an approximately standard normal distribution for large n. It does not say that X̄ₙ itself has a non-degenerate normal limit: X̄ₙ converges to μ, while its fluctuations, magnified by √n, have a normal limiting shape.</p>
+<div class="note"><strong>LLN vs CLT:</strong> the LLN tells us where the estimator goes; the CLT describes the distribution of its remaining error and enables approximate confidence intervals and hypothesis tests.</div>
+<h3>Other statistical uses</h3>
+<ul><li><strong>Consistency:</strong> an estimator θ̂ₙ is consistent if θ̂ₙ →ₚ θ (or, more strongly, almost surely). The LLN often proves consistency of sample means, proportions and regression estimators.</li>
+<li><strong>Asymptotic normality:</strong> the CLT often gives √n(θ̂ₙ − θ) →𝒹 N(0, V), which supports standard errors, confidence intervals and large-sample tests.</li>
+<li><strong>Continuous mapping and Slutsky's theorems:</strong> these allow limits to pass through continuous functions and combine convergent estimators with asymptotically normal quantities.</li></ul>
+</section>
+
+<section class="box"><h2>3. Why does √n appear so often?</h2>
+<p>For independent observations with common variance σ², variances add:</p>
+<div class="eq">Var(X₁ + ··· + Xₙ) = nσ²</div>
+<p>Standard deviation is the square root of variance, so the sum has standard deviation σ√n. Dividing by n to form an average gives:</p>
+<div class="eq">Var(X̄ₙ) = σ²/n &nbsp;&nbsp; and &nbsp;&nbsp; SD(X̄ₙ) = σ/√n</div>
+<p>Consequently, the typical random error of the sample mean is of order 1/√n. Multiplying the error by √n keeps its variability at a stable, non-zero scale, which is why √n is the natural normalisation in the classical CLT.</p>
+<h3>Why independence matters</h3>
+<p>For general variables:</p>
+<div class="eq">Var(ΣXᵢ) = ΣVar(Xᵢ) + 2Σᵢ&lt;ⱼ Cov(Xᵢ, Xⱼ)</div>
+<p>Independence implies zero covariance (when variances exist), so the covariance terms vanish. If observations are positively correlated, the variance of the sum can be larger than nσ² and the usual √n rate may be wrong. Negative dependence can reduce it. Independence is sufficient, but not always necessary: some dependent-data CLTs hold under suitable weak-dependence conditions.</p>
+<h3>Statistical interpretation</h3>
+<p>If the sample size is multiplied by four, the standard error of a sample mean is divided by two, assuming the same variance and independent sampling. This is the familiar diminishing-returns pattern in sampling: reducing error by half requires roughly four times as many observations.</p>
+<div class="eq">Approximate standard error of X̄ₙ = s/√n</div>
+<p>Here s is the sample standard deviation. This formula underlies many confidence intervals and tests. It should not be applied mechanically when the sampling design, dependence structure or variance assumptions differ.</p>
+</section>
+
+<section class="box"><h2>4. Interactive: sample size and standard error</h2>
+<p>Change the sample size and population standard deviation to see how the standard error changes.</p>
+<div class="two"><div><label for="nval">Sample size (n)</label><input id="nval" type="number" min="1" max="100000" value="100"></div><div><label for="sdval">Population standard deviation (σ)</label><input id="sdval" type="number" min="0.01" step="0.1" value="10"></div></div>
+<button onclick="calcSE()">Calculate</button><pre class="report" id="seout"></pre>
+<canvas id="sechart" aria-label="Standard error as sample size increases"></canvas>
+<p class="cap">The curve shows σ/√n. It assumes independent observations with a common finite variance.</p></section>
+
+<section class="box"><h2>5. Conditional probability</h2>
+<p>Conditional probability measures the chance of an event when another event is known to have occurred. For events A and B with P(B) &gt; 0:</p>
+<div class="eq">P(A | B) = P(A ∩ B) / P(B)</div>
+<p>The condition B changes the reference set: instead of considering all outcomes, we consider only outcomes in B. If P(A | B) = P(A), then A and B are independent (provided the relevant probabilities are defined).</p>
+<LearningVizFallback/>
+</section>
+
+<section class="box"><h2>6. Bayes' theorem and the three components</h2>
+<p>Bayes' theorem reverses a conditional probability: it updates the probability of a hypothesis after observing evidence.</p>
+<div class="eq">P(A | B) = [P(B | A) P(A)] / P(B)</div>
+<p>In Bayesian inference, the three central components are:</p>
+<div class="wrap"><table><tr><th>Component</th><th>Meaning</th><th>Question</th></tr>
+<tr><td><strong>Prior</strong> P(A)</td><td>Probability assigned to a hypothesis before the new evidence.</td><td>What was plausible before seeing the data?</td></tr>
+<tr><td><strong>Likelihood</strong> P(B | A)</td><td>Probability of the observed evidence under the hypothesis.</td><td>If the hypothesis were true, how expected would these data be?</td></tr>
+<tr><td><strong>Posterior</strong> P(A | B)</td><td>Updated probability after combining prior and evidence.</td><td>What should we believe after seeing the data?</td></tr></table></div>
+<p>The denominator P(B) is the marginal probability of the evidence. For two hypotheses A and not-A:</p>
+<div class="eq">P(B) = P(B | A)P(A) + P(B | not A)P(not A)</div>
+<p>It normalises the weighted likelihoods so the posterior probabilities sum to one.</p>
+<LearningViz type_id="BAYES_THEOREM" locale_override="en-US" initial_values={{pA:0.01,pBGivenA:0.99,pBGivenNotA:0.05}}/>
+</section>
+
+<section class="box"><h2>7. Worked Bayesian examples</h2>
+<h3>Example A: a medical screening test</h3>
+<p>Suppose a condition affects 1% of a population. A test has 99% sensitivity (positive if the person has the condition) and a 5% false-positive rate (positive if the person does not have it).</p>
+<div class="eq">Prior = 0.01; &nbsp; P(positive | condition) = 0.99; &nbsp; P(positive | no condition) = 0.05</div>
+<p>For a positive result, Bayes' theorem gives:</p>
+<div class="eq">P(condition | positive) = (0.99 × 0.01) / [(0.99 × 0.01) + (0.05 × 0.99)] ≈ 0.167</div>
+<p>So the probability is about 16.7%, not 99%. The test is sensitive, but the condition is rare and false positives among the much larger unaffected group matter. This illustrates the base-rate effect.</p>
+<h3>Example B: estimating a coin's bias</h3>
+<p>Let θ be the probability that a coin lands heads. Suppose the prior is Beta(α, β), and we observe h heads and t tails. For independent tosses, the likelihood is proportional to θʰ(1−θ)ᵗ. The posterior is:</p>
+<div class="eq">θ | data ~ Beta(α + h, β + t)</div>
+<p>For example, a Beta(2,2) prior combined with 8 heads and 2 tails gives a Beta(10,4) posterior. The prior contributes the equivalent of a small amount of information, while the observed data update the parameters.</p>
+<h3>What the likelihood is — and is not</h3>
+<p>The likelihood L(θ; data) is the probability of the observed data viewed as a function of the unknown parameter θ. It measures how well different parameter values explain the data. It is not, by itself, a probability distribution over θ; the prior turns it into a posterior distribution after normalisation.</p>
+</section>
+
+<section class="box"><h2>8. Interactive: Bayesian updating</h2>
+<p>Enter a prior probability and the probability of a positive observation under each hypothesis. The calculator returns the posterior probability of H after a positive result.</p>
+<div class="two"><div><label for="prior">Prior P(H), %</label><input id="prior" type="number" min="0.01" max="99.99" step="0.1" value="1"></div><div><label for="sens">Likelihood P(+ | H), %</label><input id="sens" type="number" min="0" max="100" step="0.1" value="99"></div></div>
+<label for="falsepos">Likelihood P(+ | not H), %</label><input id="falsepos" type="number" min="0" max="100" step="0.1" value="5">
+<button onclick="bayes()">Update posterior</button><pre class="report" id="bayesout"></pre>
+<p class="cap">These inputs describe a binary hypothesis and a positive/negative observation.</p></section>
+
+<section class="box"><h2>9. Priors, applications, advantages and limitations</h2>
+<h3>Where priors come from</h3>
+<ul><li><strong>Weakly informative priors:</strong> broad distributions that regularise implausible parameter values without dominating the data.</li>
+<li><strong>Historical or expert information:</strong> previous studies, established scientific knowledge or elicited expert judgement.</li>
+<li><strong>Conjugate priors:</strong> selected to produce a posterior in the same distribution family, making calculations simple (such as Beta-Binomial).</li><li><strong>Hierarchical priors:</strong> model variation across groups while allowing information to be shared between them.</li></ul>
+<h3>Advantages</h3>
+<ul><li>Prior knowledge can be combined transparently with new data.</li><li>Posterior distributions express uncertainty about unknown parameters, not just a single point estimate.</li><li>Bayesian methods can be useful with small samples, complex hierarchical models and sequential learning.</li><li>Predictions and decisions can be based on posterior probabilities and explicit loss functions.</li></ul>
+<h3>Limitations and cautions</h3>
+<ul><li>Results can be sensitive to the prior, especially when data are sparse or weakly informative.</li><li>Choosing and justifying a prior may be difficult; an apparently neutral prior is not automatically non-informative for every parameterisation.</li><li>The likelihood depends on the statistical model. A misspecified model can produce misleading posteriors even with a carefully chosen prior.</li><li>Complex models may require computational approximations such as Markov chain Monte Carlo, which need convergence and diagnostics checks.</li><li>Bayesian conclusions are conditional on the model and prior; they do not remove uncertainty or guarantee causality.</li></ul>
+</section>
+
+<section class="box"><h2>10. Bayesian and frequentist inference: a short comparison</h2>
+<div class="wrap"><table><tr><th>Question</th><th>Bayesian approach</th><th>Frequentist approach</th></tr>
+<tr><td>Unknown parameter</td><td>Represented by a probability distribution (prior, then posterior).</td><td>Fixed but unknown; probability describes repeated-sampling behaviour.</td></tr>
+<tr><td>After observing data</td><td>Posterior probability statements about parameters are available.</td><td>Use estimators, confidence intervals and tests with long-run error guarantees.</td></tr>
+<tr><td>Interpretation of a 95% interval</td><td>A 95% credible interval contains 95% posterior probability, conditional on model and prior.</td><td>A 95% confidence procedure covers the fixed parameter in 95% of repeated samples under assumptions.</td></tr>
+<tr><td>Main caution</td><td>Dependence on prior and model specification.</td><td>Interpretation can be unintuitive; assumptions and repeated-sampling framework matter.</td></tr></table></div>
+</section>
+
+<section class="box"><h2>11. Final summary</h2>
+<ul><li><strong>Convergence in probability</strong> is central to the weak LLN and consistency.</li><li><strong>Almost-sure convergence</strong> gives the stronger pathwise conclusion of the strong LLN.</li><li><strong>Mean-square convergence</strong> controls expected squared error and follows for the sample mean when variance is finite and observations are i.i.d.</li><li><strong>Convergence in distribution</strong> is the key language of the CLT and large-sample inference.</li><li><strong>√n</strong> appears because independent variances add linearly in n, so standard deviations grow as √n and the sample mean's standard error shrinks as 1/√n.</li><li><strong>Bayesian inference</strong> combines prior information and the likelihood of observed data to produce a posterior distribution.</li></ul>
+<p class="note"><strong>Core distinction to remember:</strong> LLN = convergence of averages towards a target; CLT = approximate distribution of the suitably scaled error; Bayes = updating uncertainty about a hypothesis or parameter after observing evidence.</p>
+</section>
+</main>
+<script>
+function calcSE(){
+ const n=Math.max(1,Number(document.getElementById('nval').value)||1),s=Math.max(.0001,Number(document.getElementById('sdval').value)||1),se=s/Math.sqrt(n);
+ document.getElementById('seout').textContent=`n = ${n}\\nσ = ${s}\\nStandard error = σ / √n = ${se.toFixed(4)}\\nIf n is multiplied by 4, the standard error is divided by 2 (all else equal).`;
+ const c=document.getElementById('sechart'),ctx=c.getContext('2d'),w=c.clientWidth,h=230,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const L=42,T=14,R=12,B=30,pw=w-L-R,ph=h-T-B,maxN=Math.max(100,n),maxY=s;
+ ctx.strokeStyle='#d4ece0';ctx.fillStyle='#5b7a6f';ctx.font='11px Poppins';ctx.textAlign='right';
+ for(let i=0;i<=4;i++){let y=T+ph*i/4;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText((maxY*(1-i/4)).toFixed(1),L-6,y+4)}
+ ctx.strokeStyle='#12805c';ctx.lineWidth=2.5;ctx.beginPath();for(let i=1;i<=300;i++){let nn=1+(maxN-1)*i/300,x=L+(nn-1)/Math.max(1,maxN-1)*pw,y=T+(1-(s/Math.sqrt(nn))/maxY)*ph;if(i===1)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();
+ ctx.fillStyle='#12302a';ctx.textAlign='center';ctx.fillText('Sample size n',L+pw/2,h-7);
+}
+function bayes(){
+ const p=Number(document.getElementById('prior').value)/100,a=Number(document.getElementById('sens').value)/100,b=Number(document.getElementById('falsepos').value)/100;
+ if(!(p>=0&&p<=1&&a>=0&&a<=1&&b>=0&&b<=1)){document.getElementById('bayesout').textContent='Please enter percentages between 0 and 100.';return}
+ const den=a*p+b*(1-p),post=den===0?NaN:a*p/den;
+ document.getElementById('bayesout').textContent=`Prior P(H) = ${(100*p).toFixed(2)}%\\nP(positive | H) = ${(100*a).toFixed(2)}%\\nP(positive | not H) = ${(100*b).toFixed(2)}%\\nP(positive) = ${(100*den).toFixed(3)}%\\nPosterior P(H | positive) = ${Number.isNaN(post)?'undefined (positive evidence has zero probability)':(100*post).toFixed(2)+'%'}`;
+}
+calcSE();bayes();window.addEventListener('resize',calcSE);
+</script>
+</body></html>
